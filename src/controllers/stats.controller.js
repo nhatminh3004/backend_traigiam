@@ -42,13 +42,29 @@ exports.getStats = async (req, res) => {
       {},
     );
 
-    // Thay thế đoạn đếm người nước ngoài cũ bằng đoạn này:
+    // Whitelist quốc tịch nước ngoài thực sự
+    const FOREIGN_NATIONALITIES = [
+      "Trung quốc",
+      "Trung Quốc",
+      "trung quốc",
+      "Hàn quốc",
+      "Hàn Quốc",
+      "hàn quốc",
+      "Mỹ",
+      "USA",
+      "Đài loan",
+      "Đài Loan",
+      "Nigrêria",
+      "Nigeria",
+      "Lào",
+      "Campuchia",
+      "campuchia",
+      "Nhật",
+      "Nhật Bản",
+    ];
     const foreignerCount = await Prisoner.countDocuments({
       isActive: true,
-      nationality: {
-        $nin: ["Việt Nam", "Viet Nam", "việt nam", "viet nam", ""], // Loại trừ các cách gõ phổ biến
-        $exists: true,
-      },
+      nationality: { $in: FOREIGN_NATIONALITIES },
     });
 
     // Cập nhật lại res.json:
